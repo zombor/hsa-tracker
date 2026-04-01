@@ -1,8 +1,6 @@
 module github.com/zombor/hsa-tracker
 
-go 1.24.0
-
-toolchain go1.24.5
+go 1.26
 
 require (
 	github.com/gen2brain/go-fitz v1.24.15
