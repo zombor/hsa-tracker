@@ -1,5 +1,11 @@
 # HSA Tracker
 
+> **⚠️ This repository has moved.** Active development now lives at
+> **<https://git.zombor.net/zombor/hsa-tracker>**. This GitHub repository
+> is archived and will not receive further updates. Please file issues,
+> open pull requests, and pull container images
+> (`git.zombor.net/zombor/hsa-tracker`) at the new location.
+
 A web-based application for tracking Health Savings Account (HSA) expenses. Upload receipts, automatically extract expense details using AI, and track reimbursements—all from your phone or computer.
 
 ## Features
