@@ -1,7 +1,10 @@
 import { Controller } from "https://cdn.skypack.dev/@hotwired/stimulus@3.2.2"
 
 export default class extends Controller {
-    static targets = ["container", "selectionBar", "selectionCount", "totalCount", "totalValue"]
+    static targets = [
+        "container", "selectionBar", "selectionCount", "totalCount", "totalValue",
+        "filterStartDate", "filterEndDate", "filterMinAmount", "filterMaxAmount", "filterTitle", "filterReimbursed"
+    ]
     static values = { selectedIds: Array }
 
     connect() {
@@ -13,6 +16,8 @@ export default class extends Controller {
         this.clearSelectionHandler = () => this.clearSelection()
         window.addEventListener("receipts:reload", this.reloadHandler)
         window.addEventListener("receipts:clearSelection", this.clearSelectionHandler)
+
+        this.debounceTimer = null
     }
     
     disconnect() {
@@ -22,7 +27,29 @@ export default class extends Controller {
 
     async load() {
         try {
-            const response = await fetch("/api/receipts")
+            const params = new URLSearchParams()
+
+            if (this.hasFilterStartDateTarget && this.filterStartDateTarget.value) {
+                params.append("start_date", this.filterStartDateTarget.value)
+            }
+            if (this.hasFilterEndDateTarget && this.filterEndDateTarget.value) {
+                params.append("end_date", this.filterEndDateTarget.value)
+            }
+            if (this.hasFilterMinAmountTarget && this.filterMinAmountTarget.value) {
+                params.append("min_amount", this.filterMinAmountTarget.value)
+            }
+            if (this.hasFilterMaxAmountTarget && this.filterMaxAmountTarget.value) {
+                params.append("max_amount", this.filterMaxAmountTarget.value)
+            }
+            if (this.hasFilterTitleTarget && this.filterTitleTarget.value) {
+                params.append("title", this.filterTitleTarget.value)
+            }
+            if (this.hasFilterReimbursedTarget && this.filterReimbursedTarget.value) {
+                params.append("reimbursed", this.filterReimbursedTarget.value)
+            }
+
+            const url = "/api/receipts?" + params.toString()
+            const response = await fetch(url)
             if (!response.ok) throw new Error("Failed to load receipts")
 
             const receipts = await response.json()
@@ -34,6 +61,28 @@ export default class extends Controller {
             this.containerTarget.innerHTML = 
                 '<div class="empty-state">Error loading receipts: ' + error.message + "</div>"
         }
+    }
+
+    filter() {
+        this.load()
+    }
+
+    debouncedFilter() {
+        clearTimeout(this.debounceTimer)
+        this.debounceTimer = setTimeout(() => {
+            this.load()
+        }, 500)
+    }
+
+    clearFilters() {
+        if (this.hasFilterStartDateTarget) this.filterStartDateTarget.value = ""
+        if (this.hasFilterEndDateTarget) this.filterEndDateTarget.value = ""
+        if (this.hasFilterMinAmountTarget) this.filterMinAmountTarget.value = ""
+        if (this.hasFilterMaxAmountTarget) this.filterMaxAmountTarget.value = ""
+        if (this.hasFilterTitleTarget) this.filterTitleTarget.value = ""
+        if (this.hasFilterReimbursedTarget) this.filterReimbursedTarget.value = ""
+
+        this.load()
     }
 
     display(receipts) {

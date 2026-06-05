@@ -76,7 +76,7 @@ h1 {
 .tab-content.active {
     display: block;
 }
-.upload-section {
+.search-section, .upload-section {
     background: white;
     padding: 20px;
     border-radius: 8px;
@@ -84,6 +84,63 @@ h1 {
     margin-bottom: 20px;
     width: 100%;
     box-sizing: border-box;
+}
+
+.search-section h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 18px;
+    color: #333;
+}
+
+.search-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-row {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.form-row .form-group {
+    flex: 1;
+    min-width: 150px;
+    margin-bottom: 0;
+}
+
+.form-row .form-group.title-search {
+    flex: 2;
+    min-width: 250px;
+}
+
+.search-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+}
+
+@media (max-width: 640px) {
+    .form-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .form-row .form-group {
+        width: 100%;
+    }
 }
 .upload-form {
     display: flex;

@@ -2,11 +2,13 @@ package receipt
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // corsError writes an error response with CORS headers set
@@ -30,9 +32,55 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	w.Write(indexHTML)
 }
 
-// handleListReceipts returns a list of all receipts
+// handleListReceipts returns a list of receipts, optionally filtered
 func (s *Server) handleListReceipts(w http.ResponseWriter, r *http.Request) {
-	receipts, err := s.service.ListReceipts()
+	var filter ReceiptFilter
+
+	// Parse query parameters
+	query := r.URL.Query()
+
+	if start := query.Get("start_date"); start != "" {
+		if t, err := time.Parse("2006-01-02", start); err == nil {
+			filter.StartDate = &t
+		}
+	}
+
+	if end := query.Get("end_date"); end != "" {
+		if t, err := time.Parse("2006-01-02", end); err == nil {
+			filter.EndDate = &t
+		}
+	}
+
+	if minAmount := query.Get("min_amount"); minAmount != "" {
+		var val float64
+		if _, err := fmt.Sscanf(minAmount, "%f", &val); err == nil {
+			cents := int(val * 100)
+			filter.MinAmount = &cents
+		}
+	}
+
+	if maxAmount := query.Get("max_amount"); maxAmount != "" {
+		var val float64
+		if _, err := fmt.Sscanf(maxAmount, "%f", &val); err == nil {
+			cents := int(val * 100)
+			filter.MaxAmount = &cents
+		}
+	}
+
+	filter.Title = query.Get("title")
+
+	if reimbursed := query.Get("reimbursed"); reimbursed != "" {
+		var val bool
+		if reimbursed == "true" {
+			val = true
+			filter.IsReimbursed = &val
+		} else if reimbursed == "false" {
+			val = false
+			filter.IsReimbursed = &val
+		}
+	}
+
+	receipts, err := s.service.SearchReceipts(filter)
 	if err != nil {
 		slog.Error("Error listing receipts", "error", err)
 		corsError(w, "Internal server error", http.StatusInternalServerError)

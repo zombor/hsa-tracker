@@ -75,6 +75,48 @@
             </div>
         </div>
 
+        <div class="search-section">
+            <h3>Filter Receipts</h3>
+            <div class="search-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" data-receipts-target="filterStartDate" data-action="change->receipts#filter">
+                    </div>
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="date" data-receipts-target="filterEndDate" data-action="change->receipts#filter">
+                    </div>
+                    <div class="form-group">
+                        <label>Reimbursed</label>
+                        <select data-receipts-target="filterReimbursed" data-action="change->receipts#filter">
+                            <option value="">All</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Min Amount ($)</label>
+                        <input type="number" step="0.01" data-receipts-target="filterMinAmount" data-action="input->receipts#debouncedFilter">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Amount ($)</label>
+                        <input type="number" step="0.01" data-receipts-target="filterMaxAmount" data-action="input->receipts#debouncedFilter">
+                    </div>
+                    <div class="form-group title-search">
+                        <label>Title / Merchant</label>
+                        <input type="text" placeholder="Search title..." data-receipts-target="filterTitle" data-action="input->receipts#debouncedFilter">
+                    </div>
+                </div>
+                <div class="search-actions">
+                    <button class="btn-secondary" data-action="click->receipts#clearFilters">Clear Filters</button>
+                    <button class="btn-primary" data-action="click->receipts#filter">Search</button>
+                </div>
+            </div>
+        </div>
+
         <div class="selection-bar" data-receipts-target="selectionBar" id="selectionBar">
             <span data-receipts-target="selectionCount" id="selectionCount">0 receipts selected</span>
             <button class="btn-success" data-action="click->receipts#createReimbursement">Mark as Reimbursed</button>
